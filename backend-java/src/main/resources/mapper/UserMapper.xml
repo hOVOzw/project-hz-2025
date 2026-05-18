@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.aitravel.mapper.UserMapper">
+  <resultMap id="UserMap" type="com.aitravel.domain.User">
+    <id column="user_id" property="userId"/>
+    <result column="username" property="username"/>
+    <result column="password" property="password"/>
+    <result column="email" property="email"/>
+    <result column="avatar_url" property="avatarUrl"/>
+    <result column="registration_time" property="registrationTime"/>
+    <result column="last_login_time" property="lastLoginTime"/>
+    <result column="is_frozen" property="isFrozen"/>
+    <result column="is_deleted" property="isDeleted"/>
+  </resultMap>
+
+  <select id="findByEmail" resultMap="UserMap">
+    SELECT user_id, username, password, email, avatar_url, registration_time, last_login_time, is_frozen, is_deleted
+    FROM `user`
+    WHERE email = #{email}
+    LIMIT 1
+  </select>
+
+  <select id="findById" resultMap="UserMap">
+    SELECT user_id, username, password, email, avatar_url, registration_time, last_login_time, is_frozen, is_deleted
+    FROM `user`
+    WHERE user_id = #{userId}
+    LIMIT 1
+  </select>
+
+  <insert id="insert" useGeneratedKeys="true" keyProperty="userId" keyColumn="user_id">
+    INSERT INTO `user` (username, password, email, avatar_url, registration_time, last_login_time, is_frozen, is_deleted)
+    VALUES (#{username}, #{password}, #{email}, #{avatarUrl}, NOW(), NULL, 0, 0)
+  </insert>
+
+  <update id="updateLastLoginTime">
+    UPDATE `user`
+    SET last_login_time = NOW()
+    WHERE user_id = #{userId}
+  </update>
+
+  <select id="findAll" resultMap="UserMap">
+    SELECT user_id, username, password, email, avatar_url, registration_time, last_login_time, is_frozen, is_deleted
+    FROM `user`
+    ORDER BY registration_time DESC
+    LIMIT #{limit}
+  </select>
+
+  <update id="updateFrozenStatus">
+    UPDATE `user`
+    SET is_frozen = #{isFrozen}
+    WHERE user_id = #{userId}
+  </update>
+
+  <update id="updateDeletedStatus">
+    UPDATE `user`
+    SET is_deleted = #{isDeleted}
+    WHERE user_id = #{userId}
+  </update>
+
+  <update id="updateUser">
+    UPDATE `user`
+    SET username = #{username}, email = #{email}
+    WHERE user_id = #{userId}
+  </update>
+
+  <update id="updateAvatar">
+    UPDATE `user` SET avatar_url = #{avatarUrl} WHERE user_id = #{userId}
+  </update>
+
+  <delete id="hardDelete">
+    DELETE FROM `user` WHERE user_id = #{userId}
+  </delete>
+
+  <update id="updatePassword">
+    UPDATE `user`
+    SET password = #{password}
+    WHERE user_id = #{userId}
+  </update>
+
+  <select id="search" resultMap="UserMap">
+    SELECT user_id, username, password, email, avatar_url, registration_time, last_login_time, is_frozen, is_deleted
+    FROM `user`
+    WHERE email LIKE CONCAT('%', #{keyword}, '%') OR username LIKE CONCAT('%', #{keyword}, '%')
+    ORDER BY registration_time DESC
+    LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="countByKeyword" resultType="int">
+    SELECT COUNT(*)
+    FROM `user`
+    WHERE email LIKE CONCAT('%', #{keyword}, '%') OR username LIKE CONCAT('%', #{keyword}, '%')
+  </select>
+
+  <select id="countNewToday" resultType="int">
+    SELECT COUNT(*) FROM `user`
+    WHERE DATE(registration_time) = CURDATE()
+  </select>
+
+  <select id="findRecent" resultMap="UserMap">
+    SELECT user_id, username, password, email, avatar_url, registration_time, last_login_time, is_frozen, is_deleted
+    FROM `user`
+    ORDER BY registration_time DESC
+    LIMIT #{limit}
+  </select>
+</mapper>
+

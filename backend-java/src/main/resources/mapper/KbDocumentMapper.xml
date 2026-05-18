@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.aitravel.mapper.KbDocumentMapper">
+  <resultMap id="KbDocumentMap" type="com.aitravel.domain.KbDocument">
+    <id column="doc_id" property="docId"/>
+    <result column="admin_id" property="adminId"/>
+    <result column="title" property="title"/>
+    <result column="file_path" property="filePath"/>
+    <result column="content" property="content"/>
+    <result column="upload_time" property="uploadTime"/>
+    <result column="status" property="status"/>
+    <result column="error_message" property="errorMessage"/>
+  </resultMap>
+
+  <insert id="insert" useGeneratedKeys="true" keyProperty="docId" keyColumn="doc_id">
+    INSERT INTO `kb_document` (admin_id, title, file_path, content, upload_time, status, error_message)
+    VALUES (#{adminId}, #{title}, #{filePath}, #{content}, #{uploadTime}, #{status}, #{errorMessage})
+  </insert>
+
+  <update id="updateStatus">
+    UPDATE `kb_document`
+    SET status = #{status}, error_message = #{errorMessage}
+    WHERE doc_id = #{docId}
+  </update>
+
+  <select id="list" resultMap="KbDocumentMap">
+    SELECT doc_id, admin_id, title, file_path, content, upload_time, status, error_message
+    FROM `kb_document`
+    ORDER BY upload_time DESC, doc_id DESC
+    LIMIT #{limit}
+  </select>
+
+  <select id="findById" resultMap="KbDocumentMap">
+    SELECT doc_id, admin_id, title, file_path, content, upload_time, status, error_message
+    FROM `kb_document`
+    WHERE doc_id = #{docId}
+  </select>
+
+  <select id="countAll" resultType="int">
+    SELECT COUNT(*)
+    FROM `kb_document`
+  </select>
+
+  <select id="countByStatus" resultType="int">
+    SELECT COUNT(*)
+    FROM `kb_document`
+    WHERE status = #{status}
+  </select>
+
+  <delete id="deleteById">
+    DELETE FROM `kb_document`
+    WHERE doc_id = #{docId}
+  </delete>
+</mapper>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.aitravel.mapper.SensitiveWordMapper">
+  <resultMap id="SensitiveWordMap" type="com.aitravel.domain.SensitiveWord">
+    <id column="word_id" property="wordId"/>
+    <result column="word" property="word"/>
+    <result column="replace_word" property="replaceWord"/>
+    <result column="is_enabled" property="isEnabled"/>
+    <result column="create_time" property="createTime"/>
+    <result column="update_time" property="updateTime"/>
+  </resultMap>
+
+  <insert id="insert" useGeneratedKeys="true" keyProperty="wordId" keyColumn="word_id">
+    INSERT INTO `sensitive_word` (word, replace_word, is_enabled, create_time, update_time)
+    VALUES (#{word}, #{replaceWord}, #{isEnabled}, NOW(), NOW())
+  </insert>
+
+  <update id="update">
+    UPDATE `sensitive_word`
+    SET word = #{word},
+        replace_word = #{replaceWord},
+        is_enabled = #{isEnabled},
+        update_time = NOW()
+    WHERE word_id = #{wordId}
+  </update>
+
+  <delete id="deleteById">
+    DELETE FROM `sensitive_word`
+    WHERE word_id = #{wordId}
+  </delete>
+
+  <select id="findById" resultMap="SensitiveWordMap">
+    SELECT word_id, word, replace_word, is_enabled, create_time, update_time
+    FROM `sensitive_word`
+    WHERE word_id = #{wordId}
+    LIMIT 1
+  </select>
+
+  <select id="findByWord" resultMap="SensitiveWordMap">
+    SELECT word_id, word, replace_word, is_enabled, create_time, update_time
+    FROM `sensitive_word`
+    WHERE word = #{word}
+    LIMIT 1
+  </select>
+
+  <select id="list" resultMap="SensitiveWordMap">
+    SELECT word_id, word, replace_word, is_enabled, create_time, update_time
+    FROM `sensitive_word`
+    ORDER BY update_time DESC, word_id DESC
+    LIMIT #{limit}
+  </select>
+
+  <select id="listEnabled" resultMap="SensitiveWordMap">
+    SELECT word_id, word, replace_word, is_enabled, create_time, update_time
+    FROM `sensitive_word`
+    WHERE is_enabled = 1
+    ORDER BY word_id ASC
+  </select>
+
+  <select id="countAll" resultType="int">
+    SELECT COUNT(*)
+    FROM `sensitive_word`
+  </select>
+
+  <select id="countEnabled" resultType="int">
+    SELECT COUNT(*)
+    FROM `sensitive_word`
+    WHERE is_enabled = 1
+  </select>
+</mapper>

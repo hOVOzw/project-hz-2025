@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.aitravel.mapper.FeedbackMapper">
+  <resultMap id="FeedbackMap" type="com.aitravel.domain.Feedback">
+    <id column="feedback_id" property="feedbackId"/>
+    <result column="user_id" property="userId"/>
+    <result column="content" property="content"/>
+    <result column="status" property="status"/>
+    <result column="reply_content" property="replyContent"/>
+    <result column="create_time" property="createTime"/>
+    <result column="process_time" property="processTime"/>
+    <result column="process_admin_id" property="processAdminId"/>
+    <result column="feedback_type" property="feedbackType"/>
+    <result column="contact" property="contact"/>
+    <result column="satisfaction" property="satisfaction"/>
+  </resultMap>
+
+  <insert id="insert" useGeneratedKeys="true" keyProperty="feedbackId" keyColumn="feedback_id">
+    INSERT INTO `feedback` (user_id, content, status, reply_content, feedback_type, contact, create_time, process_time, process_admin_id)
+    VALUES (#{userId}, #{content}, #{status}, #{replyContent}, #{feedbackType}, #{contact}, #{createTime}, #{processTime}, #{processAdminId})
+  </insert>
+
+  <select id="listByUserId" resultMap="FeedbackMap">
+    SELECT feedback_id, user_id, content, status, reply_content, create_time, process_time, process_admin_id, feedback_type, contact, satisfaction
+    FROM `feedback`
+    WHERE user_id = #{userId}
+    ORDER BY create_time DESC, feedback_id DESC
+    LIMIT #{limit}
+  </select>
+
+  <select id="listForAdmin" resultMap="FeedbackMap">
+    SELECT feedback_id, user_id, content, status, reply_content, create_time, process_time, process_admin_id, feedback_type, contact, satisfaction
+    FROM `feedback`
+    <where>
+      <if test="status != null">
+        status = #{status}
+      </if>
+    </where>
+    ORDER BY create_time DESC, feedback_id DESC
+    LIMIT #{limit}
+  </select>
+
+  <select id="countByStatus" resultType="int">
+    SELECT COUNT(*)
+    FROM `feedback`
+    <where>
+      <if test="status != null">
+        status = #{status}
+      </if>
+    </where>
+  </select>
+
+  <select id="findById" resultMap="FeedbackMap">
+    SELECT feedback_id, user_id, content, status, reply_content, create_time, process_time, process_admin_id, feedback_type, contact, satisfaction
+    FROM `feedback`
+    WHERE feedback_id = #{feedbackId}
+    LIMIT 1
+  </select>
+
+  <update id="process">
+    UPDATE `feedback`
+    SET status = #{status},
+        reply_content = #{replyContent},
+        process_time = NOW(),
+        process_admin_id = #{processAdminId}
+    WHERE feedback_id = #{feedbackId}
+  </update>
+
+  <update id="updateSatisfaction">
+    UPDATE `feedback`
+    SET satisfaction = #{satisfaction}
+    WHERE feedback_id = #{feedbackId} AND user_id = #{userId}
+  </update>
+
+  <select id="countByStatusAndType" resultType="int">
+    SELECT COUNT(*) FROM `feedback`
+    <where>
+      <if test="status != null">status = #{status}</if>
+      <if test="feedbackType != null and feedbackType != ''">AND feedback_type = #{feedbackType}</if>
+    </where>
+  </select>
+</mapper>

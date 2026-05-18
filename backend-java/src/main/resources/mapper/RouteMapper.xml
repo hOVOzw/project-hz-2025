@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.aitravel.mapper.RouteMapper">
+
+  <resultMap id="ThemeRouteMap" type="com.aitravel.domain.ThemeRoute">
+    <id column="id" property="id"/>
+    <result column="title" property="title"/>
+    <result column="subtitle" property="subtitle"/>
+    <result column="cover_poi_id" property="coverPoiId"/>
+    <result column="poi_count" property="poiCount"/>
+    <result column="estimated_hours" property="estimatedHours"/>
+    <result column="area_name" property="areaName"/>
+    <result column="sort_order" property="sortOrder"/>
+    <result column="created_at" property="createdAt"/>
+  </resultMap>
+
+  <resultMap id="ThemeRoutePoiMap" type="com.aitravel.domain.ThemeRoutePoi">
+    <id column="id" property="id"/>
+    <result column="route_id" property="routeId"/>
+    <result column="poi_id" property="poiId"/>
+    <result column="sort_order" property="sortOrder"/>
+    <result column="estimated_time" property="estimatedTime"/>
+  </resultMap>
+
+  <select id="listAll" resultMap="ThemeRouteMap">
+    SELECT id, title, subtitle, cover_poi_id, poi_count,
+           estimated_hours, area_name, sort_order, created_at
+    FROM `theme_route`
+    ORDER BY sort_order ASC, id ASC
+  </select>
+
+  <select id="findById" resultMap="ThemeRouteMap">
+    SELECT id, title, subtitle, cover_poi_id, poi_count,
+           estimated_hours, area_name, sort_order, created_at
+    FROM `theme_route`
+    WHERE id = #{id}
+  </select>
+
+  <select id="listPoisByRouteId" resultMap="ThemeRoutePoiMap">
+    SELECT id, route_id, poi_id, sort_order, estimated_time
+    FROM `theme_route_poi`
+    WHERE route_id = #{routeId}
+    ORDER BY sort_order ASC
+  </select>
+
+</mapper>

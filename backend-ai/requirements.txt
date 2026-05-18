@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+pydantic
+pypdf
+requests
+openpyxl
+python-docx
+jieba
+rank-bm25
